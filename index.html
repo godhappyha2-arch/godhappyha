@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ATELIER CHART PRO</title>
+  <style>
+    :root {
+      --bg: #f4f3ef;
+      --surface: #ffffff;
+      --ink: #171717;
+      --muted: #666660;
+      --line: #dfddd4;
+      --accent: #1f2924;
+      --accent-soft: #e7ece9;
+      --danger: #9f2d2d;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      padding-bottom: 112px;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--line);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .brand { font-weight: 800; letter-spacing: 0.04em; font-size: 15px; }
+    .header-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+    button, select, input, textarea { font-family: inherit; font-size: 14px; }
+    .btn {
+      border: 1px solid var(--accent);
+      background: var(--accent);
+      color: #fff;
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn.ghost { background: var(--surface); color: var(--ink); border-color: var(--line); }
+    .btn.danger { background: #fff; color: var(--danger); border-color: #e3bcbc; }
+    .btn.sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
+    .btn.active-tool { background: var(--accent); color: #fff; border-color: var(--accent); }
+    main { max-width: 880px; margin: 0 auto; padding: 14px; }
+    .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+    .tab {
+      padding: 11px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+    .card h2 { margin: 0 0 10px; font-size: 17px; }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    @media (max-width: 640px) { .grid2, .grid3 { grid-template-columns: 1fr; } }
+    label { display: block; font-size: 12px; color: var(--muted); margin-top: 8px; font-weight: 600; }
+    input, textarea, select {
+      width: 100%;
+      margin-top: 4px;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #fcfcfb;
+      color: var(--ink);
+    }
+    .service-pills { display: flex; gap: 6px; flex-wrap: wrap; margin: 10px 0 12px; }
+    .pill {
+      padding: 8px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: #fff;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .pill.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+    .toolbar { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-bottom: 8px; }
+    canvas {
+      width: 100%;
+      height: 320px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: #fff;
+      touch-action: none;
+      display: block;
+    }
+    .client-item, .history-item {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .meta { font-size: 12px; color: var(--muted); margin-top: 3px; }
+    .fab {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      width: 58px;
+      height: 58px;
+      border-radius: 999px;
+      border: 0;
+      background: var(--accent);
+      color: #fff;
+      font-size: 30px;
+      line-height: 1;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.22);
+      cursor: pointer;
+      z-index: 30;
+    }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 45;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 440px;
+      background: #fff;
+      border-radius: 16px;
+      padding: 18px;
+      border: 1px solid var(--line);
+    }
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 92px;
+      transform: translateX(-50%);
+      background: var(--ink);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      opacity: 0;
+      transition: opacity 0.2s;
+      pointer-events: none;
+      z-index: 50;
+      white-space: nowrap;
+    }
+    .toast.show { opacity: 1; }
+    .hidden { display: none; }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      font-size: 11px;
+      font-weight: 700;
+      margin-left: 6px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">ATELIER CHART PRO</div>
+    <div class="header-actions">
+      <button class="btn ghost sm" id="exportBtn" type="button">백업</button>
+      <button class="btn ghost sm" id="importTriggerBtn" type="button">복원</button>
+      <button class="btn ghost sm" id="shareModalBtn" type="button">공유</button>
+      <input id="importFile" type="file" accept="application/json" class="hidden" />
+    </div>
+  </header>
+
+  <main>
+    <div class="tabs">
+      <button class="tab active" data-tab="crm" type="button">고객 관리 (CRM)</button>
+      <button class="tab" data-tab="chart" type="button">시술 차트 &amp; 도해도</button>
+    </div>
+
+    <section id="panel-crm">
+      <div class="card">
+        <h2>고객 등록</h2>
+        <div class="grid2">
+          <div><label>이름 *<input id="cName" placeholder="예: 김지수" /></label></div>
+          <div><label>연락처<input id="cPhone" placeholder="010-0000-0000" /></label></div>
+        </div>
+        <label>두피/모발 컨디션 및 알레르기 메모</label>
+        <textarea id="cMemo" rows="2" placeholder="민감성 두피, 이전 탈색 이력, 선호 스타일"></textarea>
+        <div style="margin-top:12px;">
+          <button class="btn" id="registerClientBtn" type="button">등록 확인 및 저장</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>고객 목록 <span id="clientCount" class="badge">0명</span></h2>
+        <input id="searchInput" placeholder="이름 또는 연락처 검색" />
+        <div id="clientList"></div>
+      </div>
+    </section>
+
+    <section id="panel-chart" class="hidden">
+      <div class="card">
+        <h2>선택 고객</h2>
+        <div class="grid2">
+          <div><label>고객명<input id="activeClient" readonly placeholder="CRM에서 고객을 선택하세요" /></label></div>
+          <div><label>시술일<input id="chartDate" type="date" /></label></div>
+        </div>
+
+        <div class="service-pills" id="servicePills">
+          <button class="pill active" data-service="heat" type="button">열펌</button>
+          <button class="pill" data-service="normal" type="button">일반펌</button>
+          <button class="pill" data-service="setting" type="button">셋팅펌</button>
+          <button class="pill" data-service="dye" type="button">염색</button>
+          <button class="pill" data-service="bleach" type="button">탈색</button>
+        </div>
+
+        <div id="form-heat" class="service-form">
+          <div class="grid3">
+            <div><label>1제/연화제<input data-field="softener" placeholder="예: 1제 H/R" /></label></div>
+            <div><label>연화 시간<input data-field="softTime" placeholder="예: 15분" /></label></div>
+            <div><label>열처리 온도/시간<input data-field="heatTemp" placeholder="예: 100°C 12분" /></label></div>
+          </div>
+          <div class="grid2">
+            <div><label>롯드 호수/배치<input data-field="rods" placeholder="예: 탑 18, 사이드 20" /></label></div>
+            <div><label>중화제/후처리<input data-field="neutral" placeholder="예: 브롬산 10분" /></label></div>
+          </div>
+        </div>
+
+        <div id="form-normal" class="service-form hidden">
+          <div class="grid3">
+            <div><label>1제 종류<input data-field="agent1" placeholder="예: 시스테인/치오" /></label></div>
+            <div><label>롯드 호수<input data-field="rods" placeholder="예: 14~18호" /></label></div>
+            <div><label>방치 시간<input data-field="waitTime" placeholder="예: 18분" /></label></div>
+          </div>
+          <div class="grid2">
+            <div><label>와인딩 섹션<input data-field="section" placeholder="예: 방사형/벽돌쌓기" /></label></div>
+            <div><label>2제 중화<input data-field="agent2" placeholder="예: 과산화수소 12분" /></label></div>
+          </div>
+        </div>
+
+        <div id="form-setting" class="service-form hidden">
+          <div class="grid3">
+            <div><label>연화/전처리<input data-field="prep" placeholder="예: CMC + 1제" /></label></div>
+            <div><label>세팅롯드 온도<input data-field="temp" placeholder="예: 110°C / 100°C" /></label></div>
+            <div><label>세팅 시간<input data-field="time" placeholder="예: 8분 + 5분" /></label></div>
+          </div>
+          <div class="grid2">
+            <div><label>컬 강도/디자인<input data-field="curl" placeholder="예: 굵은 S컬/C컬" /></label></div>
+            <div><label>중화/단백질<input data-field="finish" placeholder="예: 케라틴 코팅" /></label></div>
+          </div>
+        </div>
+
+        <div id="form-dye" class="service-form hidden">
+          <div class="grid3">
+            <div><label>레벨/색상 코드<input data-field="shade" placeholder="예: 7NB + 8Gold" /></label></div>
+            <div><label>혼합 비율<input data-field="ratio" placeholder="예: 1 : 1" /></label></div>
+            <div><label>산화제<input data-field="dev" placeholder="예: 6% (20vol)" /></label></div>
+          </div>
+          <div class="grid2">
+            <div><label>도포 구역<input data-field="area" placeholder="예: 리터치 3cm / 전체" /></label></div>
+            <div><label>방치 시간<input data-field="time" placeholder="예: 25분" /></label></div>
+          </div>
+        </div>
+
+        <div id="form-bleach" class="service-form hidden">
+          <div class="grid3">
+            <div><label>탈색제/파우더<input data-field="powder" placeholder="예: 본드 탈색제" /></label></div>
+            <div><label>산화제/비율<input data-field="devRatio" placeholder="예: 6% 1:2" /></label></div>
+            <div><label>목표 레벨<input data-field="targetLevel" placeholder="예: 16~17레벨" /></label></div>
+          </div>
+          <div class="grid2">
+            <div><label>체크 메모<input data-field="checkNote" placeholder="예: 20분 후 두피 제외" /></label></div>
+            <div><label>토닝/보색<input data-field="toning" placeholder="예: 바이올렛 샴푸/토너" /></label></div>
+          </div>
+        </div>
+
+        <label>공통 시술 메모</label>
+        <textarea id="commonNote" rows="2" placeholder="특이사항, 재방문 권장 시기"></textarea>
+      </div>
+
+      <div class="card">
+        <h2>4면 두피/모발 도해도 &amp; 스탬프</h2>
+        <div class="toolbar">
+          <button class="btn ghost sm active-tool" data-tool="pen" type="button">펜</button>
+          <button class="btn ghost sm" data-tool="eraser" type="button">지우개</button>
+          <button class="btn ghost sm" data-tool="rod" type="button">스탬프: 롯드(O)</button>
+          <button class="btn ghost sm" data-tool="curl" type="button">스탬프: 컬(S)</button>
+          <button class="btn ghost sm" data-tool="heat" type="button">스탬프: 열(▲)</button>
+          <button class="btn ghost sm" data-tool="damage" type="button">스탬프: 손상(X)</button>
+          <input id="colorPicker" type="color" value="#1f2924" style="width:40px;height:30px;padding:2px;margin:0;" />
+          <button class="btn ghost sm" id="undoBtn" type="button">되돌리기</button>
+          <button class="btn ghost sm" id="guideBtn" type="button">마네킹 가이드</button>
+          <button class="btn danger sm" id="clearBtn" type="button">전체 지우기</button>
+        </div>
+        <canvas id="chartCanvas"></canvas>
+        <div style="margin-top:12px; display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn" id="saveChartBtn" type="button">현재 시술 차트 저장</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>저장된 시술 이력</h2>
+        <div id="historyList"><p class="meta">고객을 선택하면 저장된 시술 이력이 표시됩니다.</p></div>
+      </div>
+    </section>
+  </main>
+
+  <button class="fab" id="fabAdd" type="button" title="새 고객 등록">+</button>
+
+  <div class="modal-backdrop" id="confirmModal">
+    <div class="modal">
+      <h3>고객 등록 확인</h3>
+      <p id="confirmText" class="meta" style="font-size:14px;color:var(--ink);"></p>
+      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px;">
+        <button class="btn ghost" id="cancelConfirmBtn" type="button">취소</button>
+        <button class="btn" id="okConfirmBtn" type="button">확인 및 저장</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="shareModal">
+    <div class="modal">
+      <h3>앱 링크 공유</h3>
+      <p class="meta">HTTPS 배포 주소로 복사해 카카오톡에 붙여넣으세요.</p>
+      <input id="shareUrlInput" readonly />
+      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px;">
+        <button class="btn ghost" id="closeShareBtn" type="button">닫기</button>
+        <button class="btn" id="copyShareBtn" type="button">링크 복사</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const KEY = "atelier_chart_pro_v3";
+    const SERVICE_LABELS = {
+      heat: "열펌",
+      normal: "일반펌",
+      setting: "셋팅펌",
+      dye: "염색",
+      bleach: "탈색"
+    };
+    const defaultData = () => ({ clients: [], charts: {}, logs: {} });
+    let db = loadDB();
+    let activeService = "heat";
+    let pendingClient = null;
+    let tool = "pen";
+    let drawing = false;
+    let undoStack = [];
+
+    function loadDB() {
+      try {
+        const p = JSON.parse(localStorage.getItem(KEY));
+        return p && Array.isArray(p.clients)
+          ? { clients: p.clients, charts: p.charts || {}, logs: p.logs || {} }
+          : defaultData();
+      } catch {
+        return defaultData();
+      }
+    }
+    function saveDB() {
+      try { localStorage.setItem(KEY, JSON.stringify(db)); } catch {}
+    }
+    function toast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => el.classList.remove("show"), 2000);
+    }
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, m => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+    function switchTab(tab) {
+      document.querySelectorAll(".tab").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+      document.getElementById("panel-crm").classList.toggle("hidden", tab !== "crm");
+      document.getElementById("panel-chart").classList.toggle("hidden", tab !== "chart");
+      if (tab === "chart") resizeCanvasPreserve();
+    }
+
+    const canvas = document.getElementById("chartCanvas");
+    const ctx = canvas.getContext("2d");
+    const BASE_W = 800;
+    const BASE_H = 320;
+
+    function setupCanvasScale() {
+      const ratio = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = BASE_W * ratio;
+      canvas.height = BASE_H * ratio;
+      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    }
+
+    function drawHeadOutline(cx, cy, r, label) {
+      ctx.save();
+      ctx.strokeStyle = "#475569";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.ellipse(cx, cy - 6, r * 0.78, r * 0.96, 0, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(cx - r * 0.28, cy + r * 0.84);
+      ctx.lineTo(cx - r * 0.34, cy + r * 1.18);
+      ctx.moveTo(cx + r * 0.28, cy + r * 0.84);
+      ctx.lineTo(cx + r * 0.34, cy + r * 1.18);
+      ctx.stroke();
+
+      ctx.strokeStyle = "#cbd5e1";
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - r * 1.02);
+      ctx.lineTo(cx, cy + r * 0.84);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.fillStyle = "#334155";
+      ctx.font = "bold 12px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(label, cx, cy - r * 1.14);
+      ctx.restore();
+    }
+
+    function drawGuide() {
+      ctx.save();
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, BASE_W, BASE_H);
+      [
+        { x: 105, y: 160, r: 66, label: "정면 (FRONT)" },
+        { x: 300, y: 160, r: 66, label: "좌측 (LEFT)" },
+        { x: 495, y: 160, r: 66, label: "우측 (RIGHT)" },
+        { x: 690, y: 160, r: 66, label: "후면 (BACK)" }
+      ].forEach(v => drawHeadOutline(v.x, v.y, v.r, v.label));
+      ctx.restore();
+    }
+
+    function resizeCanvasPreserve() {
+      const snapshot = canvas.toDataURL("image/png");
+      setupCanvasScale();
+      drawGuide();
+      if (snapshot && snapshot.length > 50) {
+        const img = new Image();
+        img.onload = () => ctx.drawImage(img, 0, 0, BASE_W, BASE_H);
+        img.src = snapshot;
+      }
+    }
+
+    function pushUndo() {
+      undoStack.push(canvas.toDataURL("image/png"));
+      if (undoStack.length > 30) undoStack.shift();
+    }
+    function canvasPos(e) {
+      const r = canvas.getBoundingClientRect();
+      return {
+        x: ((e.clientX - r.left) / r.width) * BASE_W,
+        y: ((e.clientY - r.top) / r.height) * BASE_H
+      };
+    }
+    function stampAt(p) {
+      const color = document.getElementById("colorPicker").value;
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.lineWidth = 2.5;
+      if (tool === "rod") {
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 10, 0, Math.PI * 2);
+        ctx.stroke();
+      } else if (tool === "curl") {
+        ctx.font = "bold 20px sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText("S", p.x, p.y);
+      } else if (tool === "heat") {
+        ctx.beginPath();
+        ctx.moveTo(p.x, p.y - 11);
+        ctx.lineTo(p.x + 11, p.y + 9);
+        ctx.lineTo(p.x - 11, p.y + 9);
+        ctx.closePath();
+        ctx.stroke();
+      } else if (tool === "damage") {
+        ctx.beginPath();
+        ctx.moveTo(p.x - 9, p.y - 9);
+        ctx.lineTo(p.x + 9, p.y + 9);
+        ctx.moveTo(p.x + 9, p.y - 9);
+        ctx.lineTo(p.x - 9, p.y + 9);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    canvas.addEventListener("pointerdown", e => {
+      pushUndo();
+      const p = canvasPos(e);
+      if (["rod", "curl", "heat", "damage"].includes(tool)) {
+        stampAt(p);
+        return;
+      }
+      drawing = true;
+      ctx.beginPath();
+      ctx.moveTo(p.x, p.y);
+    });
+    canvas.addEventListener("pointermove", e => {
+      if (!drawing) return;
+      const p = canvasPos(e);
+      ctx.lineWidth = tool === "eraser" ? 18 : 3;
+      ctx.lineCap = "round";
+      ctx.strokeStyle = tool === "eraser" ? "#ffffff" : document.getElementById("colorPicker").value;
+      ctx.lineTo(p.x, p.y);
+      ctx.stroke();
+    });
+    window.addEventListener("pointerup", () => { drawing = false; });
+
+    document.querySelectorAll("[data-tool]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        tool = btn.dataset.tool;
+        document.querySelectorAll("[data-tool]").forEach(b => b.classList.toggle("active-tool", b === btn));
+        toast(`${btn.textContent} 선택`);
+      });
+    });
+
+    function renderClients() {
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const list = document.getElementById("clientList");
+      const filtered = db.clients.filter(c =>
+        c.name.toLowerCase().includes(q) || (c.phone || "").toLowerCase().includes(q)
+      );
+      document.getElementById("clientCount").textContent = `${db.clients.length}명`;
+      if (!filtered.length) {
+        list.innerHTML = `<p class="meta">표시할 고객이 없습니다.</p>`;
+        return;
+      }
+      list.innerHTML = filtered.map(c => `
+        <div class="client-item">
+          <div>
+            <strong>${escapeHtml(c.name)}</strong>
+            <div class="meta">${escapeHtml(c.phone || "연락처 없음")} · ${escapeHtml(c.memo || "메모 없음")}</div>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button class="btn ghost sm" data-open="${escapeHtml(c.id)}" type="button">차트</button>
+            <button class="btn danger sm" data-del="${escapeHtml(c.id)}" type="button">삭제</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function renderHistory(cid) {
+      const box = document.getElementById("historyList");
+      const logs = (cid && db.logs[cid]) || [];
+      if (!cid) {
+        box.innerHTML = `<p class="meta">고객을 선택하면 저장된 시술 이력이 표시됩니다.</p>`;
+        return;
+      }
+      if (!logs.length) {
+        box.innerHTML = `<p class="meta">아직 저장된 시술 이력이 없습니다.</p>`;
+        return;
+      }
+      box.innerHTML = logs.map(item => `
+        <div class="history-item">
+          <div>
+            <strong>${escapeHtml(item.date || "-")} · ${escapeHtml(SERVICE_LABELS[item.service] || item.service)}</strong>
+            <div class="meta">${escapeHtml(item.summary || "상세 메모 없음")}</div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function setService(svc) {
+      activeService = svc;
+      document.querySelectorAll(".pill").forEach(b => b.classList.toggle("active", b.dataset.service === svc));
+      document.querySelectorAll(".service-form").forEach(el => {
+        el.classList.toggle("hidden", el.id !== `form-${svc}`);
+      });
+      loadServiceFields();
+    }
+    function collectServiceFields() {
+      const box = document.getElementById(`form-${activeService}`);
+      const obj = {};
+      box.querySelectorAll("[data-field]").forEach(inp => { obj[inp.dataset.field] = inp.value; });
+      return obj;
+    }
+    function loadServiceFields() {
+      const cid = document.getElementById("activeClient").dataset.id;
+      const record = cid && db.charts[cid]?.services?.[activeService];
+      const box = document.getElementById(`form-${activeService}`);
+      box.querySelectorAll("[data-field]").forEach(inp => {
+        inp.value = record ? (record[inp.dataset.field] || "") : "";
+      });
+    }
+    function openClientChart(id) {
+      const c = db.clients.find(x => x.id === id);
+      if (!c) return;
+      const inp = document.getElementById("activeClient");
+      inp.value = c.name;
+      inp.dataset.id = c.id;
+      const rec = db.charts[c.id] || {};
+      document.getElementById("chartDate").value = rec.date || new Date().toISOString().slice(0, 10);
+      document.getElementById("commonNote").value = rec.commonNote || "";
+      setupCanvasScale();
+      drawGuide();
+      undoStack = [];
+      if (rec.diagram) {
+        const img = new Image();
+        img.onload = () => ctx.drawImage(img, 0, 0, BASE_W, BASE_H);
+        img.src = rec.diagram;
+      }
+      loadServiceFields();
+      renderHistory(c.id);
+      switchTab("chart");
+    }
+
+    document.getElementById("fabAdd").addEventListener("click", () => {
+      switchTab("crm");
+      document.getElementById("cName").value = "";
+      document.getElementById("cPhone").value = "";
+      document.getElementById("cMemo").value = "";
+      const nameInput = document.getElementById("cName");
+      nameInput.scrollIntoView({ behavior: "smooth", block: "center" });
+      setTimeout(() => nameInput.focus(), 180);
+      toast("새 고객 등록 입력란을 열었습니다.");
+    });
+
+    document.getElementById("registerClientBtn").addEventListener("click", () => {
+      const name = document.getElementById("cName").value.trim();
+      if (!name) return toast("고객 이름을 입력해 주세요.");
+      pendingClient = {
+        id: "c_" + Date.now(),
+        name,
+        phone: document.getElementById("cPhone").value.trim(),
+        memo: document.getElementById("cMemo").value.trim()
+      };
+      document.getElementById("confirmText").textContent =
+        `이름: ${pendingClient.name} / 연락처: ${pendingClient.phone || "-"}`;
+      document.getElementById("confirmModal").classList.add("open");
+    });
+    document.getElementById("cancelConfirmBtn").addEventListener("click", () => {
+      pendingClient = null;
+      document.getElementById("confirmModal").classList.remove("open");
+    });
+    document.getElementById("okConfirmBtn").addEventListener("click", () => {
+      if (!pendingClient) return;
+      db.clients.unshift(pendingClient);
+      saveDB();
+      renderClients();
+      document.getElementById("cName").value = "";
+      document.getElementById("cPhone").value = "";
+      document.getElementById("cMemo").value = "";
+      document.getElementById("confirmModal").classList.remove("open");
+      toast("고객이 등록되었습니다.");
+    });
+
+    document.getElementById("clientList").addEventListener("click", e => {
+      const openId = e.target.closest("[data-open]")?.dataset.open;
+      if (openId) return openClientChart(openId);
+      const delId = e.target.closest("[data-del]")?.dataset.del;
+      if (delId) {
+        db.clients = db.clients.filter(x => x.id !== delId);
+        delete db.charts[delId];
+        delete db.logs[delId];
+        saveDB();
+        renderClients();
+        if (document.getElementById("activeClient").dataset.id === delId) {
+          document.getElementById("activeClient").value = "";
+          document.getElementById("activeClient").dataset.id = "";
+          renderHistory("");
+        }
+        toast("삭제되었습니다.");
+      }
+    });
+
+    document.getElementById("servicePills").addEventListener("click", e => {
+      const svc = e.target.closest(".pill")?.dataset.service;
+      if (svc) setService(svc);
+    });
+
+    document.getElementById("saveChartBtn").addEventListener("click", () => {
+      const cid = document.getElementById("activeClient").dataset.id;
+      if (!cid) return toast("먼저 CRM에서 고객을 선택해 주세요.");
+      const fields = collectServiceFields();
+      const date = document.getElementById("chartDate").value || new Date().toISOString().slice(0, 10);
+      const commonNote = document.getElementById("commonNote").value.trim();
+
+      const prev = db.charts[cid] || { services: {} };
+      prev.date = date;
+      prev.commonNote = commonNote;
+      prev.services = prev.services || {};
+      prev.services[activeService] = fields;
+      prev.diagram = canvas.toDataURL("image/png");
+      db.charts[cid] = prev;
+
+      const summaryParts = Object.values(fields).filter(Boolean);
+      if (commonNote) summaryParts.push(commonNote);
+      db.logs[cid] = db.logs[cid] || [];
+      db.logs[cid].unshift({
+        id: "l_" + Date.now(),
+        date,
+        service: activeService,
+        summary: summaryParts.join(" · ")
+      });
+      db.logs[cid] = db.logs[cid].slice(0, 30);
+
+      saveDB();
+      renderHistory(cid);
+      toast("시술 차트와 이력이 저장되었습니다.");
+    });
+
+    document.getElementById("undoBtn").addEventListener("click", () => {
+      const last = undoStack.pop();
+      if (!last) return toast("되돌릴 작업이 없습니다.");
+      const img = new Image();
+      img.onload = () => {
+        ctx.clearRect(0, 0, BASE_W, BASE_H);
+        ctx.drawImage(img, 0, 0, BASE_W, BASE_H);
+      };
+      img.src = last;
+    });
+    document.getElementById("guideBtn").addEventListener("click", () => {
+      pushUndo();
+      drawGuide();
+      toast("마네킹 가이드를 다시 그렸습니다.");
+    });
+    document.getElementById("clearBtn").addEventListener("click", () => {
+      pushUndo();
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, BASE_W, BASE_H);
+      toast("캔버스를 비웠습니다.");
+    });
+    document.getElementById("searchInput").addEventListener("input", renderClients);
+
+    document.getElementById("shareModalBtn").addEventListener("click", () => {
+      document.getElementById("shareUrlInput").value = location.href.split("#")[0];
+      document.getElementById("shareModal").classList.add("open");
+    });
+    document.getElementById("closeShareBtn").addEventListener("click", () => {
+      document.getElementById("shareModal").classList.remove("open");
+    });
+    document.getElementById("copyShareBtn").addEventListener("click", async () => {
+      const url = document.getElementById("shareUrlInput").value;
+      try {
+        await navigator.clipboard.writeText(url);
+        toast("링크가 복사되었습니다.");
+      } catch {
+        toast("입력창을 길게 눌러 복사하세요.");
+      }
+    });
+
+    document.getElementById("exportBtn").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(db, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `atelier-chart-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      toast("백업 파일을 내보냈습니다.");
+    });
+    document.getElementById("importTriggerBtn").addEventListener("click", () => document.getElementById("importFile").click());
+    document.getElementById("importFile").addEventListener("change", async e => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        const parsed = JSON.parse(await file.text());
+        if (!Array.isArray(parsed.clients)) throw new Error();
+        db = {
+          clients: parsed.clients,
+          charts: parsed.charts || {},
+          logs: parsed.logs || {}
+        };
+        saveDB();
+        renderClients();
+        toast("백업을 복원했습니다.");
+      } catch {
+        toast("올바른 JSON 백업 파일이 아닙니다.");
+      }
+    });
+
+    document.querySelectorAll(".tab").forEach(b => b.addEventListener("click", () => switchTab(b.dataset.tab)));
+    document.getElementById("chartDate").value = new Date().toISOString().slice(0, 10);
+    setupCanvasScale();
+    drawGuide();
+    renderClients();
+  </script>
+</body>
+</html>
